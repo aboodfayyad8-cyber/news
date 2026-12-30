@@ -2,6 +2,8 @@ import streamlit as st
 import requests
 import feedparser
 from urllib.parse import quote
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 st.set_page_config(page_title="الأخبار", page_icon="📰")
 st.markdown("<style>.stApp{direction:rtl;text-align:right}</style>", unsafe_allow_html=True)
@@ -18,7 +20,6 @@ SECTIONS = {
     "🎬 فن": "فن ومشاهير",
 }
 
-@st.cache_data(ttl=600)
 def get_news(query):
     url = f"https://news.google.com/rss/search?q={quote(query + ' when:2d')}&hl=ar&gl=JO&ceid=JO:ar"
     r = requests.get(url, timeout=10)
@@ -41,11 +42,12 @@ section = st.radio("اختر القسم", list(SECTIONS), horizontal=True)
 st.header(section)
 
 search = st.text_input("🔎 ابحث في عناوين هذا القسم")
-if st.button("🔄 تحديث الأخبار"):
-    get_news.clear()
+st.button("🔄 تحديث الأخبار")
 
 try:
     news = get_news(SECTIONS[section])
+    now = datetime.now(ZoneInfo("Asia/Amman")).strftime("%H:%M:%S")
+    st.caption(f"آخر تحديث: {now}")
     if search:
         news = [n for n in news if search.lower() in n.title.lower()]
     if news:
